@@ -1,0 +1,15 @@
+<resources>
+    <string name="txt_no_playing">未播放</string>
+    <string name="txt_play">▶</string>
+    <string name="txt_now_playing">当前播放: 暂无内容</string>
+    <string name="app_name">Music</string>
+    <string name="tab_home">推荐</string>
+    <string name="tab_playlist">歌单</string>
+    <string name="tab_favorite">收藏</string>
+    <string name="tab_profile">我的</string>
+    <string name="app_logo_name">MUSIC</string>
+    <string name="hint_username">请输入用户名</string>
+    <string name="hint_password">请输入密码</string>
+    <string name="btn_login_text">登 录</string>
+    <string name="btn_register_text">立即注册</string>
+</resources>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/menu_home"
+        android:title="推荐"
+        android:icon="@android:drawable/ic_media_play"/>
+
+    <item
+        android:id="@+id/menu_playlist"
+        android:title="歌单"
+        android:icon="@android:drawable/ic_menu_agenda"/>
+
+    <item
+        android:id="@+id/menu_favorite"
+        android:title="收藏"
+        android:icon="@android:drawable/btn_star"/>
+
+    <item
+        android:id="@+id/menu_profile"
+        android:title="我的"
+        android:icon="@android:drawable/ic_menu_myplaces"/>
+
+</menu>
