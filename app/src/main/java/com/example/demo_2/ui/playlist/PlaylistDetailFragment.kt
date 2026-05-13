@@ -137,9 +137,9 @@ class PlaylistDetailFragment : Fragment(R.layout.fragment_playlist_detail) {
         binding.recyclerView.adapter = adapter
     }
 
-    // =========================
+
     // UI刷新
-    // =========================
+
     private fun refreshItem(song: SongEntity) {
         val index = vm.state.value.songs.indexOfFirst { it.id == song.id }
         if (index != -1) adapter.notifyItemChanged(index)

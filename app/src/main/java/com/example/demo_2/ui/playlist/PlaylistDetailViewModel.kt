@@ -35,7 +35,6 @@ class PlaylistDetailViewModel(
         }
 
         // 2. 实时监测该用户的所有收藏歌曲 ID 集合
-        // 这样无论在哪个页面操作收藏，详情页的星星都会实时变色
         viewModelScope.launch {
             favoriteRepo.getAllFavoriteSongIds(userId).collect { ids ->
                 _favorites.value = ids.toSet()
