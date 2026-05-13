@@ -6,6 +6,7 @@ import android.view.View
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.example.demo_2.R
 import com.example.demo_2.data.local.database.AppDatabase
 import com.example.demo_2.data.repository.*
@@ -38,18 +39,19 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
 
         vm.load(requireContext())
 
-        lifecycleScope.launch {
-            vm.state.collect { s ->
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
+                vm.state.collect { s ->
+                    binding.tvUsername.text = if (s.isLogin) s.username else "未登录"
+                    binding.tvUserId.text = if (s.isLogin) "ID: ${s.userId}" else "ID: --"
 
-                binding.tvUsername.text = if (s.isLogin) s.username else "未登录"
-                binding.tvUserId.text = if (s.isLogin) "ID: ${s.userId}" else "ID: --"
+                    binding.tvFavoriteCount.text = "${s.favoriteCount}"
+                    binding.tvPlaylistCount.text = "${s.playlistCount}"
+                    binding.tvRecentCount.text = "${s.recentCount}"
 
-                binding.tvFavoriteCount.text = "${s.favoriteCount}"
-                binding.tvPlaylistCount.text = "${s.playlistCount}"
-                binding.tvRecentCount.text = "${s.recentCount}"
-
-                binding.btnLogout.visibility =
-                    if (s.isLogin) View.VISIBLE else View.GONE
+                    binding.btnLogout.visibility =
+                        if (s.isLogin) View.VISIBLE else View.GONE
+                }
             }
         }
 

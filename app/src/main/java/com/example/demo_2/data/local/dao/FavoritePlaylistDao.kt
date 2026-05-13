@@ -71,6 +71,13 @@ interface FavoritePlaylistDao {
     fun countTotalFavoritesByUserFlow(userId: Int): Flow<Int>
 
     @Query("""
+        SELECT DISTINCT c.songId FROM favorite_playlist_song_cross_ref c
+        INNER JOIN favorite_playlist_table p ON c.playlistId = p.id
+        WHERE p.userId = :userId
+    """)
+    fun getAllFavoriteSongIdsByUser(userId: Int): Flow<List<Int>>
+
+    @Query("""
         SELECT EXISTS(
             SELECT 1 FROM favorite_playlist_song_cross_ref 
             WHERE songId = :songId

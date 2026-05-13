@@ -34,16 +34,21 @@ class NowPlayingActivity : AppCompatActivity() {
             viewModel.playerState.collect { state ->
 
                 binding.tvTitle.text = state.currentSong?.title ?: "暂无歌曲"
-                binding.tvArtist.text = state.currentSong?.artist ?: ""
+                binding.tvArtist.text = (state.currentSong?.artist ?: "未知歌手") + " >"
 
-                binding.btnPlay.text =
-                    if (state.isPlaying) "⏸" else "▶"
+                // 切换播放暂停按钮图标 (网易云风格图标)
+                binding.btnPlay.setImageResource(
+                    if (state.isPlaying) android.R.drawable.ic_media_pause 
+                    else android.R.drawable.ic_media_play
+                )
 
                 val duration = state.duration.coerceAtLeast(1)
-
                 binding.seekBar.max = duration
-                binding.seekBar.progress =
-                    state.currentPosition.coerceIn(0, duration)
+                binding.seekBar.progress = state.currentPosition.coerceIn(0, duration)
+                
+                // 更新时间文本
+                binding.tvCurrentTime.text = formatTime(state.currentPosition.toLong())
+                binding.tvTotalTime.text = formatTime(state.duration.toLong())
 
                 // 动画控制
                 if (state.isPlaying != lastPlayingState) {
@@ -105,6 +110,13 @@ class NowPlayingActivity : AppCompatActivity() {
 
     private fun pauseRotate() {
         rotateAnim?.pause()
+    }
+
+    private fun formatTime(ms: Long): String {
+        val totalSeconds = ms / 1000
+        val minutes = totalSeconds / 60
+        val seconds = totalSeconds % 60
+        return String.format("%02d:%02d", minutes, seconds)
     }
 
     override fun onDestroy() {

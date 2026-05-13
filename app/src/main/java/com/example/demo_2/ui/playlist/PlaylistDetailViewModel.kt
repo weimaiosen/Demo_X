@@ -24,26 +24,22 @@ class PlaylistDetailViewModel(
     val favorites: StateFlow<Set<Int>> = _favorites.asStateFlow()
 
     fun load(playlistId: Int, userId: Int) {
+        // 1. 监听歌单内容变化
         viewModelScope.launch {
             repo.getPlaylistWithSongs(playlistId).collect {
                 _state.value = PlaylistState(
                     playlist = it.playlist,
                     songs = it.songs
                 )
-                updateFavorites(userId, it.songs.map { s -> s.id })
             }
         }
-    }
 
-    private fun updateFavorites(userId: Int, songIds: List<Int>) {
+        // 2. 实时监测该用户的所有收藏歌曲 ID 集合
+        // 这样无论在哪个页面操作收藏，详情页的星星都会实时变色
         viewModelScope.launch {
-            val favSet = mutableSetOf<Int>()
-            songIds.forEach { id ->
-                if (favoriteRepo.isSongFavoritedByUser(userId, id)) {
-                    favSet.add(id)
-                }
+            favoriteRepo.getAllFavoriteSongIds(userId).collect { ids ->
+                _favorites.value = ids.toSet()
             }
-            _favorites.value = favSet
         }
     }
 

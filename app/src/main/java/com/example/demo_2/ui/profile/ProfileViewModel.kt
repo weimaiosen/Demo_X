@@ -28,23 +28,25 @@ class ProfileViewModel(
         val userId = SessionManager.getUserId(context)
         val username = SessionManager.getUsername(context)
 
-        // 使用 combine 实时监听三个数量的变化
-        combine(
-            favoritePlaylistRepo.countTotalFavoritesByUserFlow(userId),
-            playlistRepo.countPlaylistsFlow(userId),
-            recentRepo.getRecentCountFlow(userId)
-        ) { favCount, playlistCount, recentCount ->
-            ProfileState(
-                username = username,
-                userId = userId,
-                favoriteCount = favCount,
-                playlistCount = playlistCount,
-                recentCount = recentCount,
-                isLogin = true
-            )
-        }.onEach { newState ->
-            _state.value = newState
-        }.launchIn(viewModelScope)
+        viewModelScope.launch {
+            // 使用 combine 实时监听三个数量的变化
+            combine(
+                favoritePlaylistRepo.countTotalFavoritesByUserFlow(userId),
+                playlistRepo.countPlaylistsFlow(userId),
+                recentRepo.getRecentCountFlow(userId)
+            ) { favCount, playlistCount, recentCount ->
+                ProfileState(
+                    username = username,
+                    userId = userId,
+                    favoriteCount = favCount,
+                    playlistCount = playlistCount,
+                    recentCount = recentCount,
+                    isLogin = true
+                )
+            }.collect { newState ->
+                _state.value = newState
+            }
+        }
     }
 
     fun logout(context: Context) {

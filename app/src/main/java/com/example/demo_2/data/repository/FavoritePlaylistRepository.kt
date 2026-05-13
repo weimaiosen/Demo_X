@@ -53,6 +53,10 @@ class FavoritePlaylistRepository(
         return dao.countTotalFavoritesByUserFlow(userId)
     }
 
+    fun getAllFavoriteSongIds(userId: Int): Flow<List<Int>> {
+        return dao.getAllFavoriteSongIdsByUser(userId)
+    }
+
     // 适配 PlaylistDetailFragment 的调用
     suspend fun addSongToFavoritePlaylists(songId: Int, playlistIds: List<Int>) {
         val refs = playlistIds.map { FavoritePlaylistSongCrossRef(it, songId) }

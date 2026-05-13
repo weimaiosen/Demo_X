@@ -1,38 +1,59 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:padding="12dp"
-    android:orientation="horizontal"
-    android:gravity="center_vertical">
+    android:layout_height="72dp"
+    android:layout_marginBottom="10dp"
+    app:cardCornerRadius="12dp"
+    app:cardBackgroundColor="#1E1E1E">
 
-    <!-- 左侧内容 -->
     <LinearLayout
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:orientation="vertical">
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:padding="12dp"
+        android:orientation="horizontal">
 
-        <!-- ⭐ 改成空值 -->
-        <TextView
-            android:id="@+id/tvName"
-            android:layout_width="wrap_content"
+        <!-- 封面 (心形背景或统一粉色) -->
+        <View
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="#E91E63"/>
+
+        <!-- 信息 -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_weight="1"
             android:layout_height="wrap_content"
-            android:text=""
-            android:textSize="16sp"
-            android:textColor="#FFFFFF"/>
+            android:orientation="vertical"
+            android:paddingStart="12dp">
 
+            <TextView
+                android:id="@+id/tvName"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"/>
+
+            <TextView
+                android:id="@+id/tvCount"
+                android:textColor="#888888"
+                android:textSize="12sp"
+                android:text="0 首"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"/>
+        </LinearLayout>
+
+        <!-- 操作按钮 -->
+        <ImageView
+            android:id="@+id/btnFunction"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:src="@android:drawable/ic_menu_more"
+            app:tint="#BBBBBB"/>
 
     </LinearLayout>
 
-    <!-- 右侧功能按钮 -->
-    <Button
-        android:id="@+id/btnFunction"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:text="⋯"
-        android:textSize="18sp"
-        android:background="@android:color/transparent"
-        android:padding="0dp"/>
-
-</LinearLayout>
+</com.google.android.material.card.MaterialCardView>

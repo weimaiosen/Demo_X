@@ -43,14 +43,19 @@ class SongAdapter(
 
         val item = list[position]
 
+        holder.binding.tvIndex.text = (position + 1).toString()
         holder.binding.tvTitle.text = item.title
-        holder.binding.tvArtist.text = item.artist
+        holder.binding.tvArtist.text = "${item.artist} - ${item.album}"
 
         // =========================
         // 播放高亮
         // =========================
-        holder.itemView.setBackgroundColor(
-            if (position == currentIndex) 0x2200FF00 else 0x00000000
+        val isPlaying = position == currentIndex
+        holder.binding.tvIndex.setTextColor(
+            if (isPlaying) 0xFFE91E63.toInt() else 0x88888888.toInt()
+        )
+        holder.binding.tvTitle.setTextColor(
+            if (isPlaying) 0xFFE91E63.toInt() else 0xFFFFFFFF.toInt()
         )
 
         holder.itemView.setOnClickListener {
