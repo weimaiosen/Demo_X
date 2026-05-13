@@ -5,6 +5,8 @@ import android.os.Bundle
 import android.view.animation.LinearInterpolator
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import com.example.demo_2.databinding.ActivityNowPlayingBinding
 import kotlinx.coroutines.launch
@@ -24,7 +26,21 @@ class NowPlayingActivity : AppCompatActivity() {
 
         binding = ActivityNowPlayingBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root2) { view, insets ->
 
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars()
+            )
+
+            view.setPadding(
+                0,
+                bars.top,
+                0,
+                bars.bottom
+            )
+
+            insets
+        }
         binding.btnBack.setOnClickListener { finish() }
 
         initRotate()

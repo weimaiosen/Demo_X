@@ -22,14 +22,10 @@ class FavoriteAdapter :
         )
         return VH(binding)
     }
-
     override fun onBindViewHolder(holder: VH, position: Int) {
-
         val item = list[position]
-
         holder.binding.tvSongId.text = "歌曲ID: ${item.songId}"
         holder.binding.tvTime.text = item.createTime.toString()
     }
-
     override fun getItemCount() = list.size
 }
