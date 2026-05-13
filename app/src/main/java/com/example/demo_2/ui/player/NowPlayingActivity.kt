@@ -3,6 +3,7 @@ package com.example.demo_2.ui.player
 import android.animation.ObjectAnimator
 import android.os.Bundle
 import android.view.animation.LinearInterpolator
+import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -72,10 +73,16 @@ class NowPlayingActivity : AppCompatActivity() {
                     else pauseRotate()
                     lastPlayingState = state.isPlaying
                 }
+
+                // 更新播放模式图标
+                val modeRes = when (state.playbackMode) {
+                    com.example.demo_2.core.player.PlaybackMode.LOOP -> android.R.drawable.ic_menu_rotate
+                    com.example.demo_2.core.player.PlaybackMode.ONE -> android.R.drawable.ic_menu_revert
+                    com.example.demo_2.core.player.PlaybackMode.SHUFFLE -> android.R.drawable.ic_menu_share // 暂时用share代替随机图标，或者找个更合适的
+                }
+                binding.btnMode.setImageResource(modeRes)
             }
         }
-
-
         binding.btnPlay.setOnClickListener {
             val state = viewModel.playerState.value
             if (state.isPlaying) viewModel.pause()
@@ -88,6 +95,15 @@ class NowPlayingActivity : AppCompatActivity() {
 
         binding.btnPrev.setOnClickListener {
             viewModel.previous()
+        }
+
+        binding.btnMode.setOnClickListener {
+            viewModel.changeMode()
+        }
+
+        binding.btnList.setOnClickListener {
+            // 这里可以弹出一个当前播放列表的 BottomSheet，或者简单提示
+            Toast.makeText(this, "当前队列共 ${viewModel.playerState.value.playlist.size} 首", Toast.LENGTH_SHORT).show()
         }
 
         binding.seekBar.setOnSeekBarChangeListener(

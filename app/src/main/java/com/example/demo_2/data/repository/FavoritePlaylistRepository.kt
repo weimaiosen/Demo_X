@@ -10,7 +10,7 @@ class FavoritePlaylistRepository(
 ) {
 
     fun getAll(userId: Int) =
-        dao.getAll(userId)
+        dao.getAllWithCount(userId)
 
     fun getSongs(playlistId: Int) =
         dao.getSongsByPlaylist(playlistId)

@@ -25,5 +25,12 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
 
     fun previous() = PlayerController.previous(context)
 
+    fun changeMode() {
+        val intent = android.content.Intent(context, com.example.demo_2.service.MusicService::class.java).apply {
+            action = com.example.demo_2.service.MusicService.ACTION_MODE
+        }
+        context.startService(intent)
+    }
+
     fun seekTo(position: Int) = PlayerController.seekTo(context, position)
 }

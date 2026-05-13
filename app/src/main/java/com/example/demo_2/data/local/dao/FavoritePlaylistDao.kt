@@ -7,17 +7,23 @@ import androidx.room.Query
 import androidx.room.Update
 import com.example.demo_2.data.local.entity.FavoritePlaylistEntity
 import com.example.demo_2.data.local.entity.FavoritePlaylistSongCrossRef
+import com.example.demo_2.data.local.entity.FavoritePlaylistWithCount
 import com.example.demo_2.data.local.entity.SongEntity
 import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface FavoritePlaylistDao {
 
+    @Query("""
+        SELECT p.*, (SELECT COUNT(*) FROM favorite_playlist_song_cross_ref WHERE playlistId = p.id) as songCount
+        FROM favorite_playlist_table p 
+        WHERE p.userId = :userId 
+        ORDER BY p.createTime DESC
+    """)
+    fun getAllWithCount(userId: Int): Flow<List<FavoritePlaylistWithCount>>
+
     @Insert
     suspend fun insert(entity: FavoritePlaylistEntity): Long
-
-    @Query("SELECT * FROM favorite_playlist_table WHERE userId = :userId ORDER BY createTime DESC")
-    fun getAll(userId: Int): Flow<List<FavoritePlaylistEntity>>
 
     @Update
     suspend fun update(entity: FavoritePlaylistEntity)

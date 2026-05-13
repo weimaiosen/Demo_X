@@ -65,10 +65,7 @@ class RecentFragment : Fragment(R.layout.fragment_recent) {
         binding.recyclerView.layoutManager = LinearLayoutManager(requireContext())
         binding.recyclerView.adapter = adapter
 
-        // 绑定返回键
-        binding.btnBack.setOnClickListener {
-            parentFragmentManager.popBackStack()
-        }
+
 
         // 绑定清空按钮
         binding.btnClear.setOnClickListener {

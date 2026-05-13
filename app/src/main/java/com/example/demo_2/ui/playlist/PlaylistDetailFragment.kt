@@ -21,15 +21,11 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 class PlaylistDetailFragment : Fragment(R.layout.fragment_playlist_detail) {
-
     private var _binding: FragmentPlaylistDetailBinding? = null
     private val binding get() = _binding!!
-
     private lateinit var vm: PlaylistDetailViewModel
     private lateinit var adapter: SongAdapter
-
     private var playlistId: Int = -1
-
     private lateinit var favoriteRepo: FavoritePlaylistRepository
     private lateinit var playlistRepo: PlaylistRepository
 
@@ -96,8 +92,8 @@ class PlaylistDetailFragment : Fragment(R.layout.fragment_playlist_detail) {
                     val userId = SessionManager.getUserId(requireContext())
                     val playlists = favoriteRepo.getAll(userId).first()
 
-                    val isFav = playlists.any { playlist ->
-                        favoriteRepo.containsSong(playlist.id, song.id)
+                    val isFav = playlists.any { item ->
+                        favoriteRepo.containsSong(item.playlist.id, song.id)
                     }
 
                     if (isFav) {
@@ -105,9 +101,9 @@ class PlaylistDetailFragment : Fragment(R.layout.fragment_playlist_detail) {
 
                         //  取消收藏
 
-                        playlists.forEach { playlist ->
+                        playlists.forEach { item ->
                             favoriteRepo.removeSongFromFavoritePlaylist(
-                                playlist.id,
+                                item.playlist.id,
                                 song.id
                             )
                         }

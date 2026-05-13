@@ -5,18 +5,18 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.example.demo_2.R
-import com.example.demo_2.data.local.entity.FavoritePlaylistEntity
+import com.example.demo_2.data.local.entity.FavoritePlaylistWithCount
 import com.example.demo_2.databinding.ItemFavoritePlaylistBinding
 
 class FavoritePlaylistAdapter(
-    private val onClick: (FavoritePlaylistEntity) -> Unit,
-     private val onFunctionClick: (FavoritePlaylistEntity) -> Unit,
+    private val onClick: (FavoritePlaylistWithCount) -> Unit,
+     private val onFunctionClick: (FavoritePlaylistWithCount) -> Unit,
 ) : RecyclerView.Adapter<FavoritePlaylistAdapter.VH>() {
 
-    private val list = mutableListOf<FavoritePlaylistEntity>()
+    private val list = mutableListOf<FavoritePlaylistWithCount>()
 
     @SuppressLint("NotifyDataSetChanged")
-    fun submitList(newList: List<FavoritePlaylistEntity>) {
+    fun submitList(newList: List<FavoritePlaylistWithCount>) {
         list.clear()
         list.addAll(newList)
         notifyDataSetChanged()
@@ -39,7 +39,8 @@ class FavoritePlaylistAdapter(
 
         val item = list[position]
 
-        holder.binding.tvName.text = item.name
+        holder.binding.tvName.text = item.playlist.name
+        holder.binding.tvCount.text = "${item.songCount} 首"
 
         holder.binding.btnFunction.setOnClickListener {
             onFunctionClick(item)

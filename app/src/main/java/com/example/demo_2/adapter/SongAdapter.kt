@@ -12,7 +12,7 @@ class SongAdapter(
     private val onMore: (SongEntity) -> Unit,
     private val onLongClick: (SongEntity) -> Unit,
 
-    // ⭐新增
+    // 新增
     private val isFavorite: (SongEntity) -> Boolean,
     private val onFavorite: (SongEntity) -> Unit
 
@@ -71,9 +71,7 @@ class SongAdapter(
             true
         }
 
-        // =========================
-        // ⭐ 收藏逻辑（红色星星）
-        // =========================
+        //  收藏逻辑（红色星星）
         val fav = isFavorite(item)
 
         holder.binding.btnFavorite.setImageResource(

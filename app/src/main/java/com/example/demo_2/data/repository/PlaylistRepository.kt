@@ -9,7 +9,7 @@ class PlaylistRepository(
     private val dao: PlaylistDao
 ) {
 
-    fun getAllPlaylists(userId: Int) = dao.getAllPlaylists(userId)
+    fun getAllPlaylists(userId: Int) = dao.getAllPlaylistsWithCount(userId)
 
     suspend fun insertPlaylist(playlist: PlaylistEntity) {
         dao.insertPlaylist(playlist)

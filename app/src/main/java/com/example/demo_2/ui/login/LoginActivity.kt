@@ -61,8 +61,6 @@ class LoginActivity : AppCompatActivity() {
                 }
             }
         }
-
-
         // 登录按钮
 
         binding.btnLogin.setOnClickListener {

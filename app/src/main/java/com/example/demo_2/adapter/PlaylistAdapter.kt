@@ -6,14 +6,14 @@ import android.widget.PopupMenu
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import com.example.demo_2.data.local.entity.PlaylistEntity
+import com.example.demo_2.data.local.entity.PlaylistWithCount
 import com.example.demo_2.databinding.ItemPlaylistBinding
 
 class PlaylistAdapter(
-    private val onClick: (PlaylistEntity) -> Unit,
-    private val onEdit: (PlaylistEntity) -> Unit,
-    private val onDelete: (PlaylistEntity) -> Unit
-) : ListAdapter<PlaylistEntity, PlaylistAdapter.VH>(Diff) {
+    private val onClick: (PlaylistWithCount) -> Unit,
+    private val onEdit: (PlaylistWithCount) -> Unit,
+    private val onDelete: (PlaylistWithCount) -> Unit
+) : ListAdapter<PlaylistWithCount, PlaylistAdapter.VH>(Diff) {
 
     class VH(val binding: ItemPlaylistBinding) :
         RecyclerView.ViewHolder(binding.root)
@@ -31,8 +31,8 @@ class PlaylistAdapter(
 
         val item = getItem(position)
 
-        holder.binding.tvName.text = item.name
-        holder.binding.tvCount.text = "歌单"
+        holder.binding.tvName.text = item.playlist.name
+        holder.binding.tvCount.text = "${item.songCount} 首"
 
         //  点击进入歌单
         holder.itemView.setOnClickListener {
@@ -61,12 +61,12 @@ class PlaylistAdapter(
         }
     }
 
-    object Diff : DiffUtil.ItemCallback<PlaylistEntity>() {
+    object Diff : DiffUtil.ItemCallback<PlaylistWithCount>() {
 
-        override fun areItemsTheSame(oldItem: PlaylistEntity, newItem: PlaylistEntity) =
-            oldItem.id == newItem.id
+        override fun areItemsTheSame(oldItem: PlaylistWithCount, newItem: PlaylistWithCount) =
+            oldItem.playlist.id == newItem.playlist.id
 
-        override fun areContentsTheSame(oldItem: PlaylistEntity, newItem: PlaylistEntity) =
+        override fun areContentsTheSame(oldItem: PlaylistWithCount, newItem: PlaylistWithCount) =
             oldItem == newItem
     }
 }

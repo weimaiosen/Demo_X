@@ -22,5 +22,7 @@ data class PlayerState(
 
     val currentPosition: Int = 0,
 
-    val duration: Int = 0
+    val duration: Int = 0,
+
+    val playbackMode: PlaybackMode = PlaybackMode.LOOP
 )

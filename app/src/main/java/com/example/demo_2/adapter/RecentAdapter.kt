@@ -32,9 +32,11 @@ class RecentAdapter(
         return VH(binding)
     }
 
+    @SuppressLint("SetTextI18n")
     override fun onBindViewHolder(holder: VH, position: Int) {
         val item = list[position]
 
+        holder.binding.tvIndex.text = (position + 1).toString()
         holder.binding.tvTitle.text = item.title
         holder.binding.tvArtist.text = item.artist
 

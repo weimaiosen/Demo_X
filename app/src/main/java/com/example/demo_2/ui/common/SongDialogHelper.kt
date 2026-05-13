@@ -4,6 +4,8 @@ import android.content.Context
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import com.example.demo_2.core.session.SessionManager
+import com.example.demo_2.data.local.entity.FavoritePlaylistWithCount
+import com.example.demo_2.data.local.entity.PlaylistWithCount
 import com.example.demo_2.data.local.entity.SongEntity
 import com.example.demo_2.data.repository.FavoritePlaylistRepository
 import com.example.demo_2.data.repository.PlaylistRepository
@@ -14,7 +16,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 object SongDialogHelper {
-
 
     fun showAddToPlaylistDialog(
         context: Context,
@@ -33,7 +34,7 @@ object SongDialogHelper {
             }
 
             val checked = BooleanArray(playlists.size)
-            val names = playlists.map { it.name }.toTypedArray()
+            val names = playlists.map { it.playlist.name }.toTypedArray()
 
             withContext(Dispatchers.Main) {
                 AlertDialog.Builder(context)
@@ -45,7 +46,7 @@ object SongDialogHelper {
                         scope.launch {
                             val ids = playlists
                                 .filterIndexed { i, _ -> checked[i] }
-                                .map { it.id }
+                                .map { it.playlist.id }
                             if (ids.isNotEmpty()) {
                                 playlistRepo.addSongToPlaylists(song.id, ids)
                                 withContext(Dispatchers.Main) {
@@ -59,7 +60,6 @@ object SongDialogHelper {
             }
         }
     }
-
 
     fun showAddToFavoritePlaylistDialog(
         context: Context,
@@ -79,7 +79,7 @@ object SongDialogHelper {
             }
 
             val checked = BooleanArray(playlists.size)
-            val names = playlists.map { it.name }.toTypedArray()
+            val names = playlists.map { it.playlist.name }.toTypedArray()
 
             withContext(Dispatchers.Main) {
                 AlertDialog.Builder(context)
@@ -89,11 +89,11 @@ object SongDialogHelper {
                     }
                     .setPositiveButton("确定") { _, _ ->
                         scope.launch {
-                            playlists.forEachIndexed { i, playlist ->
+                            playlists.forEachIndexed { i, item ->
                                 if (checked[i]) {
-                                    val exists = favoriteRepo.containsSong(playlist.id, song.id)
+                                    val exists = favoriteRepo.containsSong(item.playlist.id, song.id)
                                     if (!exists) {
-                                        favoriteRepo.addSongToFavoritePlaylists(song.id, listOf(playlist.id))
+                                        favoriteRepo.addSongToFavoritePlaylists(song.id, listOf(item.playlist.id))
                                     }
                                 }
                             }

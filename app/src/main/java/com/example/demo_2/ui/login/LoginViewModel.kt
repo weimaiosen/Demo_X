@@ -1,5 +1,4 @@
 package com.example.demo_2.ui.login
-
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.demo_2.data.repository.UserRepository
@@ -8,7 +7,6 @@ import com.example.demo_2.data.local.entity.UserEntity
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-
 class LoginViewModel(
     private val repository: UserRepository
 ) : ViewModel() {
@@ -47,10 +45,7 @@ class LoginViewModel(
             }
         }
     }
-
-    // =====================
     // 注册
-    // =====================
     fun register(username: String, password: String) {
 
         if (username.length < 3) {

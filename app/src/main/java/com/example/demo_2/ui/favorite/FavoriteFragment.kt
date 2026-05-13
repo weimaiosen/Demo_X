@@ -12,6 +12,7 @@ import com.example.demo_2.R
 import com.example.demo_2.core.session.SessionManager
 import com.example.demo_2.data.local.database.AppDatabase
 import com.example.demo_2.data.local.entity.FavoritePlaylistEntity
+import com.example.demo_2.data.local.entity.FavoritePlaylistWithCount
 import com.example.demo_2.data.repository.FavoritePlaylistRepository
 import com.example.demo_2.databinding.FragmentFavoriteBinding
 import com.example.demo_2.ui.favorite.playlist.FavoritePlaylistAdapter
@@ -52,8 +53,8 @@ class FavoriteFragment : Fragment(R.layout.fragment_favorite) {
     private fun initRecycler() {
 
         adapter = FavoritePlaylistAdapter(
-            onClick = { openPlaylist(it.id) },
-            onFunctionClick = { showMenu(it) }
+            onClick = { openPlaylist(it.playlist.id) },
+            onFunctionClick = { showMenu(it.playlist) }
         )
 
         binding.recyclerView.layoutManager =

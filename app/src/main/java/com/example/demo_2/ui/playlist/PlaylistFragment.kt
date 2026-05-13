@@ -2,11 +2,15 @@ package com.example.demo_2.ui.playlist
 
 import android.os.Bundle
 import android.view.View
+import android.widget.EditText
+import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.demo_2.R
 import com.example.demo_2.adapter.PlaylistAdapter
+import com.example.demo_2.core.session.SessionManager
 import com.example.demo_2.data.local.database.AppDatabase
 import com.example.demo_2.data.local.entity.PlaylistEntity
 import com.example.demo_2.data.repository.PlaylistRepository
@@ -39,14 +43,14 @@ class PlaylistFragment : Fragment(R.layout.fragment_playlist) {
     private fun initRecycler() {
 
         adapter = PlaylistAdapter(
-            onClick = { playlist ->
-                openPlaylistDetail(playlist)
+            onClick = { item ->
+                openPlaylistDetail(item.playlist)
             },
-            onEdit = { playlist ->
-                showEditDialog(playlist)
+            onEdit = { item ->
+                showEditDialog(item.playlist)
             },
-            onDelete = { playlist ->
-                deletePlaylist(playlist)
+            onDelete = { item ->
+                deletePlaylist(item.playlist)
             }
         )
 
@@ -67,13 +71,13 @@ class PlaylistFragment : Fragment(R.layout.fragment_playlist) {
 
         childFragmentManager.beginTransaction()
             .replace(R.id.detailContainer, fragment)
-            .addToBackStack(null)   // ⭐⭐⭐ 必须加这个
+            .addToBackStack(null)
             .commit()
     }
     // 删除歌单
     private fun deletePlaylist(playlist: PlaylistEntity) {
 
-        androidx.appcompat.app.AlertDialog.Builder(requireContext())
+        AlertDialog.Builder(requireContext())
             .setTitle("删除歌单")
             .setMessage("确定删除：${playlist.name} ?")
             .setPositiveButton("删除") { _, _ ->
@@ -87,10 +91,10 @@ class PlaylistFragment : Fragment(R.layout.fragment_playlist) {
     // 编辑歌单
     private fun showEditDialog(playlist: PlaylistEntity) {
 
-        val input = android.widget.EditText(requireContext())
+        val input = EditText(requireContext())
         input.setText(playlist.name)
 
-        androidx.appcompat.app.AlertDialog.Builder(requireContext())
+        AlertDialog.Builder(requireContext())
             .setTitle("编辑歌单名称")
             .setView(input)
             .setPositiveButton("保存") { _, _ ->
@@ -105,7 +109,7 @@ class PlaylistFragment : Fragment(R.layout.fragment_playlist) {
     }
     // 数据监听
     private fun observeData() {
-        val userId = com.example.demo_2.core.session.SessionManager.getUserId(requireContext())
+        val userId = SessionManager.getUserId(requireContext())
         lifecycleScope.launch {
             repo.getAllPlaylists(userId).collect {
                 adapter.submitList(it)
@@ -118,11 +122,11 @@ class PlaylistFragment : Fragment(R.layout.fragment_playlist) {
 
         binding.btnAddPlaylist.setOnClickListener {
 
-            val input = android.widget.EditText(requireContext()).apply {
+            val input = EditText(requireContext()).apply {
                 hint = "请输入歌单名称"
             }
 
-            androidx.appcompat.app.AlertDialog.Builder(requireContext())
+            AlertDialog.Builder(requireContext())
                 .setTitle("新建歌单")
                 .setView(input)
                 .setNegativeButton("取消", null)
@@ -131,16 +135,16 @@ class PlaylistFragment : Fragment(R.layout.fragment_playlist) {
                     val name = input.text.toString().trim()
 
                     if (name.isEmpty()) {
-                        android.widget.Toast.makeText(
+                        Toast.makeText(
                             requireContext(),
                             "歌单名称不能为空",
-                            android.widget.Toast.LENGTH_SHORT
+                            Toast.LENGTH_SHORT
                         ).show()
                         return@setPositiveButton
                     }
 
                     lifecycleScope.launch {
-                        val userId = com.example.demo_2.core.session.SessionManager.getUserId(requireContext())
+                        val userId = SessionManager.getUserId(requireContext())
                         repo.insertPlaylist(
                             PlaylistEntity(
                                 name = name,

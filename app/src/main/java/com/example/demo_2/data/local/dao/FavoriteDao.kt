@@ -11,21 +11,15 @@ import kotlinx.coroutines.flow.Flow
 interface FavoriteDao {
 
     // 添加收藏
-
     @Insert
     suspend fun insert(favorite: FavoriteEntity)
-
-
     // 删除收藏
     @Query("""
         DELETE FROM favorite_table 
         WHERE userId = :userId AND songId = :songId
     """)
     suspend fun delete(userId: Int, songId: Int)
-
-
     // 收藏列表
-
     @Query("""
         SELECT s.* 
         FROM favorite_table f
@@ -34,9 +28,7 @@ interface FavoriteDao {
         ORDER BY f.createTime DESC
     """)
     fun getFavoriteSongs(userId: Int): Flow<List<SongEntity>>
-
     // 收藏数量（Profile）
-
     @Query("""
         SELECT COUNT(*) 
         FROM favorite_table 
