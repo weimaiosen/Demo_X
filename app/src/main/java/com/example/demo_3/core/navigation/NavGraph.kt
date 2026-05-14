@@ -15,9 +15,9 @@ fun SetupNavGraph(
 ) {
     NavHost(
         navController = navController,
-        startDestination = Screen.Home.route
+        startDestination = Screen.Input.route
     ) {
-        composable(route = Screen.Home.route) {
+        composable(route = Screen.Input.route) {
             InputScreen()
         }
         composable(route = Screen.History.route) {

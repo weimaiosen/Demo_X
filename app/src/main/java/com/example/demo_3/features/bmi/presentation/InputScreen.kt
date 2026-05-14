@@ -1,6 +1,7 @@
 package com.example.demo_3.features.bmi.presentation
 
 import android.widget.Toast
+import androidx.compose.animation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -14,11 +15,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.example.demo_3.features.bmi.presentation.components.GenderSelector
-import com.example.demo_3.features.bmi.presentation.components.InputRow
-import com.example.demo_3.features.bmi.presentation.components.PeriodSelector
 import com.example.demo_3.domain.model.BmiResult
-import java.util.Locale
+import com.example.demo_3.features.bmi.presentation.components.*
 import kotlinx.coroutines.flow.collectLatest
 import java.text.SimpleDateFormat
 import java.util.*
@@ -44,10 +42,10 @@ fun InputScreen(
                     Toast.makeText(context, effect.message, Toast.LENGTH_SHORT).show()
                 }
                 InputEffect.OnCalculateSuccess -> {
-                    // Result is updated in state
+                    // Result scroll is handled by AnimatedVisibility
                 }
                 InputEffect.OnSaveSuccess -> {
-                    // Navigate or clear? User didn't specify, we'll stay for now
+                    // Success handling
                 }
             }
         }
@@ -68,7 +66,10 @@ fun InputScreen(
                 TextButton(onClick = { showDatePicker = false }) { Text("Cancel") }
             }
         ) {
-            DatePicker(state = datePickerState)
+            DatePicker(
+                state = datePickerState,
+                showModeToggle = false
+            )
         }
     }
 
@@ -81,104 +82,135 @@ fun InputScreen(
                     titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 )
             )
-        }
-    ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .verticalScroll(scrollState)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp)
-        ) {
-            // 1. Weight Input
-            InputRow(
-                label = "Weight",
-                value = state.weight,
-                onValueChange = { viewModel.onEvent(InputEvent.OnWeightChange(it)) },
-                unit = state.weightUnit,
-                onUnitToggle = { viewModel.onEvent(InputEvent.OnWeightUnitToggle(it)) },
-                units = listOf("kg", "lb")
-            )
-
-            // 2. Height Input
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                InputRow(
-                    label = "Height",
-                    value = state.height,
-                    onValueChange = { viewModel.onEvent(InputEvent.OnHeightChange(it)) },
-                    unit = state.heightUnit,
-                    onUnitToggle = { viewModel.onEvent(InputEvent.OnHeightUnitToggle(it)) },
-                    units = listOf("cm", "ft")
-                )
-                
-                if (state.heightUnit == "ft") {
-                    OutlinedTextField(
-                        value = state.heightInch,
-                        onValueChange = { viewModel.onEvent(InputEvent.OnHeightInchChange(it)) },
-                        label = { Text("Inches") },
-                        modifier = Modifier.fillMaxWidth(),
-                        suffix = { Text("in") }
-                    )
+        },
+        floatingActionButton = {
+            if (state.isOldUser) {
+                ExtendedFloatingActionButton(
+                    onClick = { viewModel.onEvent(InputEvent.OnCalculate) },
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.padding(bottom = 16.dp).fillMaxWidth(0.9f)
+                ) {
+                    Text("CALCULATE", fontWeight = FontWeight.ExtraBold)
                 }
             }
-
-            // 3. Age Input
-            OutlinedTextField(
-                value = state.age,
-                onValueChange = { viewModel.onEvent(InputEvent.OnAgeChange(it)) },
-                label = { Text("Age (2-99)") },
-                modifier = Modifier.fillMaxWidth(),
-                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                    keyboardType = androidx.compose.ui.text.input.KeyboardType.Number
-                )
-            )
-
-            // 4. Gender Selector
-            GenderSelector(
-                selectedGender = state.gender,
-                onGenderChange = { viewModel.onEvent(InputEvent.OnGenderChange(it)) }
-            )
-
-            // 5. Date Selection
-            val sdf = remember { SimpleDateFormat("MMM dd, yyyy", Locale.getDefault()) }
-            OutlinedCard(
-                onClick = { showDatePicker = true },
-                modifier = Modifier.fillMaxWidth()
+        },
+        floatingActionButtonPosition = FabPosition.Center
+    ) { padding ->
+        Box(modifier = Modifier.fillMaxSize().padding(padding)) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(scrollState)
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(24.dp)
             ) {
-                Row(
-                    modifier = Modifier.padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(Icons.Default.CalendarMonth, contentDescription = null)
-                    Spacer(modifier = Modifier.width(12.dp))
+                // 1. Weight Input
+                InputRow(
+                    label = "Weight",
+                    value = state.weightDisplay,
+                    onValueChange = { viewModel.onEvent(InputEvent.OnWeightChange(it)) },
+                    unit = state.weightUnit,
+                    onUnitToggle = { /* Managed by Settings but could be local too */ },
+                    units = listOf("kg", "lb"),
+                    onBlur = { viewModel.onEvent(InputEvent.OnWeightBlur) }
+                )
+
+                // 2. Height Input
+                if (state.heightUnit == "cm") {
+                    InputRow(
+                        label = "Height",
+                        value = state.heightDisplay,
+                        onValueChange = { viewModel.onEvent(InputEvent.OnHeightChange(it)) },
+                        unit = "cm",
+                        onUnitToggle = {},
+                        units = listOf("cm", "ft"),
+                        onBlur = { viewModel.onEvent(InputEvent.OnHeightBlur) }
+                    )
+                } else {
                     Column {
-                        Text("Selected Date", style = MaterialTheme.typography.labelSmall)
-                        Text(sdf.format(Date(state.selectedDate)), style = MaterialTheme.typography.bodyLarge)
+                        Text("Height", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            OutlinedTextField(
+                                value = state.heightFtDisplay,
+                                onValueChange = { viewModel.onEvent(InputEvent.OnHeightFtChange(it)) },
+                                modifier = Modifier.weight(1f),
+                                label = { Text("ft") },
+                                singleLine = true
+                            )
+                            OutlinedTextField(
+                                value = state.heightInDisplay,
+                                onValueChange = { viewModel.onEvent(InputEvent.OnHeightInChange(it)) },
+                                modifier = Modifier.weight(1f),
+                                label = { Text("in") },
+                                singleLine = true
+                            )
+                        }
                     }
                 }
-            }
 
-            // 6. Period Selector
-            PeriodSelector(
-                selectedPeriod = state.selectedPeriod,
-                onPeriodChange = { viewModel.onEvent(InputEvent.OnPeriodChange(it)) }
-            )
+                // 3. Age Picker
+                AgePicker(
+                    selectedAge = state.age,
+                    onAgeChange = { viewModel.onEvent(InputEvent.OnAgeChange(it)) }
+                )
 
-            // 7. Calculate Button
-            Button(
-                onClick = { viewModel.onEvent(InputEvent.OnCalculate) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp),
-                shape = MaterialTheme.shapes.medium
-            ) {
-                Text("Calculate BMI", style = MaterialTheme.typography.titleMedium)
-            }
+                // 4. Gender Selector
+                GenderCardSelector(
+                    selectedGender = state.gender,
+                    onGenderChange = { viewModel.onEvent(InputEvent.OnGenderChange(it)) }
+                )
 
-            // 8. Result Card (if available)
-            state.bmiResult?.let { result ->
-                ResultCard(result = result, onSave = { viewModel.onEvent(InputEvent.OnSave) })
+                // 5. Date & Period
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    val sdf = remember { SimpleDateFormat("MMM dd, yyyy", Locale.getDefault()) }
+                    OutlinedCard(
+                        onClick = { showDatePicker = true },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Column(modifier = Modifier.padding(12.dp)) {
+                            Text("Date", style = MaterialTheme.typography.labelSmall)
+                            Text(sdf.format(Date(state.selectedDate)), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                    
+                    Box(modifier = Modifier.weight(1.5f)) {
+                        PeriodSelector(
+                            selectedPeriod = state.selectedPeriod,
+                            onPeriodChange = { viewModel.onEvent(InputEvent.OnPeriodChange(it)) }
+                        )
+                    }
+                }
+
+                // 6. Calculate Button (New User Style)
+                if (!state.isOldUser) {
+                    Button(
+                        onClick = { viewModel.onEvent(InputEvent.OnCalculate) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(56.dp),
+                        shape = MaterialTheme.shapes.medium
+                    ) {
+                        Text("CALCULATE", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
+                    }
+                }
+
+                // 7. Result Card
+                AnimatedVisibility(
+                    visible = state.bmiResult != null,
+                    enter = fadeIn() + expandVertically(),
+                    exit = fadeOut() + shrinkVertically()
+                ) {
+                    state.bmiResult?.let { result ->
+                        ResultCard(result = result, onSave = { viewModel.onEvent(InputEvent.OnSave) })
+                    }
+                }
+                
+                // Extra space for FAB
+                if (state.isOldUser) {
+                    Spacer(modifier = Modifier.height(80.dp))
+                }
             }
         }
     }
@@ -191,47 +223,69 @@ fun ResultCard(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.extraLarge,
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer
+            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
         )
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text("Your BMI Result", style = MaterialTheme.typography.titleMedium)
             Text(
-                text = String.format(Locale.US, "%.1f", result.bmi),
-                style = MaterialTheme.typography.displayLarge,
-                color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.Bold
-            )
-            Text(
-                text = result.category.name.replace("_", " "),
-                style = MaterialTheme.typography.headlineSmall,
-                color = MaterialTheme.colorScheme.secondary
-            )
-            
-            HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
-            
-            Text(
-                text = "Ideal weight for your height:",
-                style = MaterialTheme.typography.bodyMedium
-            )
-            Text(
-                text = "${result.minNormalWeight} - ${result.maxNormalWeight} ${result.weightUnit}",
-                style = MaterialTheme.typography.titleMedium,
+                text = "YOUR BMI RESULT",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.secondary,
                 fontWeight = FontWeight.Bold
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
+            // Gauge component
+            BmiGauge(
+                bmi = result.bmi,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp)
+            )
+
+            Text(
+                text = result.category.name.replace("_", " "),
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.ExtraBold
+            )
+            
+            HorizontalDivider(
+                modifier = Modifier.padding(vertical = 8.dp),
+                thickness = 1.dp,
+                color = MaterialTheme.colorScheme.outlineVariant
+            )
+            
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text = "Healthy weight range for you:",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    text = "${result.minNormalWeight} - ${result.maxNormalWeight} ${result.weightUnit}",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
             
             Button(
                 onClick = onSave,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp),
+                shape = MaterialTheme.shapes.large
             ) {
-                Text("Save to History")
+                Text("Save to History", style = MaterialTheme.typography.titleSmall)
             }
         }
     }
