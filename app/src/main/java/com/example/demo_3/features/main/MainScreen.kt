@@ -71,7 +71,11 @@ fun MainScreen() {
                 })
             }
             composable(Screen.Input.route) {
-                InputScreen()
+                InputScreen(
+                    onNavigateToResult = { bmi, age, gender, height, weight, isNew ->
+                        navController.navigate("result/$bmi/$age/${gender.name}/$height/$weight/$isNew")
+                    }
+                )
             }
             composable(Screen.History.route) {
                 HistoryScreen()
